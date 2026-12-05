@@ -63,11 +63,11 @@ def main():
     partes = []
 
     cwd = (data.get("workspace") or {}).get("current_dir") or data.get("cwd") or os.getcwd()
-    pasta = f"{BLUE}📁 {os.path.basename(cwd.rstrip('/')) or cwd}{RESET}"
+    partes.append(f"{BLUE}📁 {os.path.basename(cwd.rstrip('/')) or cwd}{RESET}")
+
     branch = branch_atual(cwd)
     if branch:
-        pasta += f" {GREEN}🌿 {branch}{RESET}"
-    partes.append(pasta)
+        partes.append(f"{GREEN}🌿 {branch}{RESET}")
 
     modelo = (data.get("model") or {}).get("display_name")
     if modelo:
