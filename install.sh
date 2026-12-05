@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instala o claude-bar como status line do Claude Code.
+# Instala o claude-statusline como status line do Claude Code.
 set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -21,4 +21,4 @@ with open(path, "w") as f:
     f.write("\n")
 PY
 
-echo "claude-bar instalado. Reinicie o Claude Code."
+echo "claude-statusline instalado. Reinicie o Claude Code."
