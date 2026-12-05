@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Status line do Claude Code: pasta, modelo, sessão (5h), semana (7d) e contexto."""
+"""Status line do Claude Code: pasta, branch, modelo (esforço), sessão (5h), semana (7d) e contexto."""
 import json
 import os
+import subprocess
 import sys
 import time
 from datetime import datetime
@@ -42,6 +43,17 @@ def quando(resets_at):
     return f"{DIAS[d.weekday()]} {d:%H:%M}"
 
 
+def branch_atual(cwd):
+    def git(*args):
+        r = subprocess.run(["git", "-C", cwd, *args], capture_output=True, text=True, timeout=1)
+        return r.stdout.strip() if r.returncode == 0 else ""
+
+    try:
+        return git("branch", "--show-current") or git("rev-parse", "--short", "HEAD")
+    except Exception:
+        return ""
+
+
 def main():
     try:
         data = json.load(sys.stdin)
@@ -51,10 +63,17 @@ def main():
     partes = []
 
     cwd = (data.get("workspace") or {}).get("current_dir") or data.get("cwd") or os.getcwd()
-    partes.append(f"{BLUE}📁 {os.path.basename(cwd.rstrip('/')) or cwd}{RESET}")
+    pasta = f"{BLUE}📁 {os.path.basename(cwd.rstrip('/')) or cwd}{RESET}"
+    branch = branch_atual(cwd)
+    if branch:
+        pasta += f" {GREEN}🌿 {branch}{RESET}"
+    partes.append(pasta)
 
     modelo = (data.get("model") or {}).get("display_name")
     if modelo:
+        esforco = (data.get("effort") or {}).get("level")
+        if esforco:
+            modelo += f" ({esforco})"
         partes.append(f"{CYAN}{modelo}{RESET}")
 
     limites = data.get("rate_limits") or {}
